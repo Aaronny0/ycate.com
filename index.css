@@ -31,12 +31,12 @@ html body{font:17px/1.5 'Source Sans 3',sans-serif;background:var(--ivoire);colo
 .nom{font-weight:600;margin-top:8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:3em}.rayon{font-size:14px;color:var(--doux)}.prix{font-weight:700;color:var(--vert);margin-top:4px}
 .puces{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}.puces a{min-height:44px;display:inline-flex;align-items:center;padding:0 14px;border:1px solid var(--trait);border-radius:22px;background:var(--blanc);font-size:15px}
 .plus{text-align:center;margin-top:12px}
-.crumb{font-size:15px;color:var(--doux);margin-block:16px}
+.crumb{font-size:15px;color:var(--doux);margin-block:6px}
 .prod{display:grid;gap:24px}.shot{background:var(--blanc);border:1px solid var(--trait);border-radius:12px;padding:16px}.shot img{width:100%;max-height:420px;object-fit:contain}
 .prod h1{font:600 clamp(26px,3vw,36px)/1.15 Fraunces,serif;text-wrap:balance}.prod dl{margin-top:20px;border-top:1px solid var(--trait)}.prod dt{font:600 19px Fraunces,serif;margin-top:14px}.prod dd{max-width:65ch;color:var(--doux);white-space:pre-line}
 .pied{margin-top:56px;background:#e6d3b8;border-top:3px solid var(--or);color:#3e2b1f;padding-block:48px 24px;font-size:16px}
 .pied .logo{color:#5c430c}.cols{display:grid;gap:32px}.pied h4{font:600 18px Fraunces,serif;color:var(--encre);margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid #c9ad87}
-.cols a{display:block;padding:6px 0}.cols a:hover{color:var(--vert)}.cols p{padding:6px 0;max-width:34ch}
+.cols a{display:block;padding:10px 0}.haut .logo{display:flex;align-items:center;min-height:44px}.head a,.crumb a{display:inline-block;padding:10px 0}.cols a:hover{color:var(--vert)}.cols p{padding:6px 0;max-width:34ch}
 .legal{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:32px;padding-top:20px;border-top:1px solid #c9ad87;font-size:14px}
 dialog.panier{margin:0 0 0 auto;height:100%;max-height:100%;width:min(400px,100%);border:0;padding:20px;background:var(--blanc);color:var(--encre)}dialog.panier::backdrop{background:#0006}
 .ligne{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--trait)}.ligne img{width:64px;height:64px;object-fit:contain}.ligne>div{flex:1;min-width:0}.ligne button,.fermer{min-width:44px;min-height:44px;border:1px solid var(--trait);border-radius:8px;font-size:18px}.ligne button:disabled{opacity:.4}
@@ -47,3 +47,5 @@ dialog.panier{margin:0 0 0 auto;height:100%;max-height:100%;width:min(400px,100%
 @media(min-width:640px){.grille{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}}
 @media(min-width:900px){.needs{grid-template-columns:repeat(4,1fr)}.prod{grid-template-columns:5fr 6fr;align-items:start}}
 @media(min-width:760px){html body{padding:0}.bar{display:none}.cols{grid-template-columns:repeat(2,1fr)}}@media(min-width:1000px){.cols{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:639px){.grille{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.card{padding:6px;border-radius:8px}.card .nom{font-size:13px;line-height:1.3;min-height:2.6em;margin-top:4px}.card .rayon{display:none}.card .prix{font-size:13px;margin-top:2px}}
+.card .voir{margin-top:auto;display:block;text-align:center;border:1px solid var(--vert);border-radius:6px;padding:6px 4px;color:var(--vert);font-weight:700;font-size:14px}.card:hover .voir{background:var(--vert);color:var(--blanc)}.card .prix{margin-bottom:6px}.card .prix:empty{display:none}.card .nom{margin-bottom:6px}@media(max-width:639px){.card .voir{font-size:12px;padding:5px 2px}}

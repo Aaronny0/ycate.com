@@ -1,16 +1,17 @@
 import React, { useState } from 'react';
 import { fcfa, messageProduit, RETOURS, whatsapp, type Produit, type Rayon } from '../utils/shop';
 
+// Vide tant qu'il n'y a ni prix ni rupture : la carte montre alors seulement « Découvrir ».
 const etiquette = (p: Produit) => {
+  if (!p.offres.some((o) => o.stock)) return 'Rupture';
   const prix = p.offres.flatMap((o) => (o.prix === null ? [] : [o.prix]));
-  const stock = p.offres.some((o) => o.stock) ? 'En stock' : 'Rupture';
-  return prix.length ? `${p.offres.length > 1 ? 'Dès ' : ''}${fcfa(Math.min(...prix))} · ${stock}` : stock;
+  return prix.length ? `${p.offres.length > 1 ? 'Dès ' : ''}${fcfa(Math.min(...prix))}` : '';
 };
 
 export const Carte: React.FC<{ p: Produit }> = ({ p }) => (
   <a className="card" href={`#/produit/${p.id}`}>
     <span className="ph"><img loading="lazy" src={p.photo} alt="" /></span>
-    <span className="nom">{p.nom}</span><span className="rayon">{p.rayon}</span><span className="prix">{etiquette(p)}</span>
+    <span className="nom">{p.nom}</span><span className="rayon">{p.rayon}</span><span className="prix">{etiquette(p)}</span><span className="voir">Découvrir</span>
   </a>
 );
 
