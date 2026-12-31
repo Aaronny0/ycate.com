@@ -30,7 +30,7 @@ export const CookieConsent: React.FC<CookieConsentProps> = ({ language }) => {
   if (!isVisible) return null;
 
   return (
-    <div className="fixed bottom-4 left-4 right-4 z-[100] bg-white/80 dark:bg-gray-900/80 backdrop-blur-lg border border-gold-400/30 rounded-lg shadow-2xl p-6 md:p-8 animate-fade-in-up max-w-4xl mx-auto">
+    <div className="fixed bottom-20 md:bottom-4 left-4 right-4 z-[100] bg-white/80 dark:bg-gray-900/80 backdrop-blur-lg border border-gold-400/30 rounded-lg shadow-2xl p-6 md:p-8 animate-fade-in-up max-w-4xl mx-auto">
       <div className="flex flex-col md:flex-row items-center justify-between gap-6">
         <div className="flex-1">
             <h4 className="text-gold-600 dark:text-gold-400 font-serif font-bold text-lg mb-2">Cookies & Confidentialité</h4>

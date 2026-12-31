@@ -8,11 +8,9 @@ export const translations = {
       library: 'Livre',
       wellness: 'Bien-être',
       new: 'Nouveautés',
-      login: 'Connexion',
       search: 'Rechercher',
       searchPlaceholder: 'Rechercher des produits...',
       allCategories: 'Catégories',
-      mobileLogin: 'Se connecter',
       incense: 'Encens & Lotions',
       incenseSub1: 'Encens et Poudres Magiques',
       incenseSub2: 'Parfums, Lotions et Huiles',
@@ -143,7 +141,6 @@ export const translations = {
         },
         account: {
           title: "Espace client",
-          myAccount: "Mon compte",
           contact: "Contactez-nous"
         }
       },
@@ -229,7 +226,7 @@ export const translations = {
             { title: "Article 3 : Commandes", content: "Vous pouvez passer commande sur notre site internet www.ycate.com. Les informations contractuelles sont présentées en langue française et feront l'objet d'une confirmation au plus tard au moment de la validation de votre commande." },
             { title: "Article 4 : Validation de votre commande", content: "Toute commande figurant sur le site Internet www.ycate.com suppose l'adhésion aux présentes Conditions Générales. Toute confirmation de commande entraîne votre adhésion pleine et entière aux présentes conditions générales de vente, sans exception ni réserve." },
             { title: "Article 5 : Paiement", content: "Le fait de valider votre commande implique pour vous l'obligation de payer le prix indiqué. Le règlement de vos achats s'effectue par carte bancaire, Mobile Money ou virement bancaire." },
-            { title: "Article 6 : Rétractation et Retours", content: "Conformément à la législation en vigueur, vous disposez d'un délai de 7 jours à compter de la réception de vos produits pour exercer votre droit de rétractation. Les retours sont à effectuer dans leur état d'origine et complets. Les frais de retour sont à votre charge." },
+            { title: "Article 6 : Retours et remboursements", content: "Les produits achetés ne sont ni remboursés ni repris. Le client doit bien contrôler son produit à la réception." },
             { title: "Article 7 : Disponibilité", content: "Nos produits sont proposés tant qu'ils sont visibles sur le site et dans la limite des stocks disponibles. En cas d'indisponibilité de produit après passation de votre commande, nous vous en informerons par mail." },
             { title: "Article 8 : Livraison", content: "Les produits sont livrés à l'adresse de livraison indiquée au cours du processus de commande. Les délais de livraison ne sont donnés qu'à titre indicatif." },
             { title: "Article 9 : Droit applicable en cas de litiges", content: "La langue du présent contrat est la langue française. Les présentes conditions de vente sont soumises au droit béninois. En cas de litige, les tribunaux de Cotonou seront les seuls compétents." }
@@ -264,38 +261,6 @@ export const translations = {
             message: "Votre Message",
             send: "Envoyer le Message"
         }
-    },
-    accountPage: {
-        title: "Mon Compte",
-        loginTitle: "Connexion",
-        registerTitle: "Créer un compte",
-        welcomeBack: "Ravi de vous revoir",
-        joinUs: "Rejoignez Ycate",
-        email: "Adresse Email",
-        password: "Mot de passe",
-        forgotPassword: "Mot de passe oublié ?",
-        loginBtn: "Se Connecter",
-        registerBtn: "S'inscrire",
-        noAccount: "Pas encore de compte ?",
-        hasAccount: "Déjà membre ?",
-        registerLink: "Créer un compte",
-        loginLink: "Se connecter",
-        or: "OU",
-        googleLogin: "Continuer avec Google",
-        appleLogin: "Continuer avec Apple",
-        googleRegister: "S'inscrire avec Google",
-        appleRegister: "S'inscrire avec Apple",
-        enterDetails: "Veuillez saisir vos identifiants pour accéder à votre compte.",
-        createAccountDetails: "Remplissez le formulaire ci-dessous pour devenir membre.",
-        benefits: {
-            title: "Créer un compte vous permet de :",
-            list: [
-                "Suivre vos commandes en temps réel",
-                "Gérer vos adresses de livraison",
-                "Consulter votre historique d'achats",
-                "Accéder à des offres exclusives"
-            ]
-        },
     },
      storesPage: {
         title: "Nos Boutiques",
@@ -334,11 +299,9 @@ export const translations = {
       library: 'Book',
       wellness: 'Wellness',
       new: 'New',
-      login: 'Login',
       search: 'Search',
       searchPlaceholder: 'Search for products...',
       allCategories: 'Categories',
-      mobileLogin: 'Log in',
       incense: 'Incense & Lotions',
       incenseSub1: 'Incense and Magic Powders',
       incenseSub2: 'Perfumes, Lotions and Oils',
@@ -469,7 +432,6 @@ export const translations = {
         },
         account: {
           title: "Customer area",
-          myAccount: "My account",
           contact: "Contact us"
         }
       },
@@ -555,7 +517,7 @@ export const translations = {
             { title: "Article 3: Orders", content: "You can place an order on our website www.ycate.com. The contractual information is presented in French and will be confirmed at the latest at the time of validation of your order." },
             { title: "Article 4: Validation of your order", content: "Any order placed on the website www.ycate.com implies acceptance of these General Conditions. Any order confirmation entails your full and complete adherence to these general conditions of sale, without exception or reservation." },
             { title: "Article 5: Payment", content: "Validating your order implies the obligation to pay the indicated price. Payment for your purchases is made by credit card, Mobile Money or bank transfer." },
-            { title: "Article 6: Withdrawal and Returns", content: "In accordance with current legislation, you have a period of 7 days from receipt of your products to exercise your right of withdrawal. Returns must be in their original and complete condition. Return costs are your responsibility." },
+            { title: "Article 6: Returns and Refunds", content: "Purchased products are neither refunded nor taken back. Customers must check their product carefully on receipt." },
             { title: "Article 7: Availability", content: "Our products are offered as long as they are visible on the site and within the limits of available stocks. In the event of product unavailability after placing your order, we will inform you by email." },
             { title: "Article 8: Delivery", content: "The products are delivered to the delivery address indicated during the ordering process. Delivery times are given for information only." },
             { title: "Article 9: Applicable law in the event of disputes", content: "The language of this contract is French. These conditions of sale are subject to Beninese law. In the event of a dispute, the courts of Cotonou will have sole jurisdiction." }
@@ -590,38 +552,6 @@ export const translations = {
             message: "Your Message",
             send: "Send Message"
         }
-    },
-    accountPage: {
-        title: "My Account",
-        loginTitle: "Login",
-        registerTitle: "Create Account",
-        welcomeBack: "Nice to see you again",
-        joinUs: "Join Ycate",
-        email: "Email Address",
-        password: "Password",
-        forgotPassword: "Forgot password?",
-        loginBtn: "Log In",
-        registerBtn: "Register",
-        noAccount: "No account yet?",
-        hasAccount: "Already a member?",
-        registerLink: "Create an account",
-        loginLink: "Log in",
-        or: "OR",
-        googleLogin: "Continue with Google",
-        appleLogin: "Continue with Apple",
-        googleRegister: "Sign up with Google",
-        appleRegister: "Sign up with Apple",
-        enterDetails: "Please enter your details to access your account.",
-        createAccountDetails: "Fill in the form below to become a member.",
-        benefits: {
-            title: "Creating an account allows you to:",
-            list: [
-                "Track your orders in real time",
-                "Manage your delivery addresses",
-                "View your purchase history",
-                "Access exclusive offers"
-            ]
-        },
     },
      storesPage: {
         title: "Our Stores",
