@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
 import { Accueil, Fiche, Liste } from './components/Shop';
@@ -14,10 +14,14 @@ import { NotFound } from './components/NotFound';
 import { CookieConsent } from './components/CookieConsent';
 import { ajouter, chercher, changer, lirePanier, memeLigne, type Catalogue, type Rayon } from './utils/shop';
 
+import { lireEtat, publies, vide } from './utils/etat';
+
+const Admin = lazy(() => import('./components/Admin'));
 const INFOS: Record<string, React.FC<{ language: 'fr' }>> = {
   'mentions-legales': LegalNotice, cgv: CGV, 'qui-sommes-nous': AboutUs, livraison: Shipping, contact: ContactUs, boutiques: Stores,
 };
-const TOP_REFS = ['PAR169', 'PAR167'];
+const TOP_REF = 'PAR169';
+const TOP_RAYONS = ['parfum-magique', 'bougies-cierges-neuvaines', 'tarots', 'pierres-pendentif', 'encens-magiques', 'talismans', 'lotions-haitiennes-vo-du', 'medailles-saintes'];
 const lireRoute = () => location.hash.replace(/^#\/?/, '');
 
 export default function App() {
@@ -31,7 +35,10 @@ export default function App() {
   useEffect(() => {
     const change = () => { setRoute(lireRoute()); setPanierOuvert(false); window.scrollTo(0, 0); };
     window.addEventListener('hashchange', change);
-    fetch('/catalogue.json').then((r) => { if (!r.ok) throw new Error(); return r.json(); }).then(setCatalogue).catch(() => setErreur(true));
+    const etat = fetch('/etat.json').then((r) => r.json()).then(lireEtat).catch(() => null);
+    fetch('/catalogue.json').then((r) => { if (!r.ok) throw new Error(); return r.json(); })
+      .then(async (c: Catalogue) => setCatalogue({ ...c, produits: publies(c.produits, (await etat) ?? vide()) }))
+      .catch(() => setErreur(true));
     return () => window.removeEventListener('hashchange', change);
   }, []);
 
@@ -46,9 +53,16 @@ export default function App() {
 
   const produits = catalogue?.produits ?? [];
   const meilleures = useMemo(() => {
-    const tete = TOP_REFS.flatMap((r) => produits.find((p) => p.ref === r) ?? []);
-    const prendre = (re: RegExp, n: number) => produits.filter((p) => re.test(p.nom) && p.photo).slice(0, n);
-    return [...tete, ...prendre(/^lotion magique naturelle/i, 2), ...prendre(/^encens (venus|vatican|3 rois)/i, 3), ...prendre(/talisman|croix cathare/i, 3)].slice(0, 8);
+    // un produit par catégorie, pour que la sélection soit variée
+    const connus = produits.filter((p) => p.photo && !p.photo.startsWith('/images/'));
+    return TOP_RAYONS.flatMap((slug) => connus.find((p) => p.ref === TOP_REF && p.rayons.includes(slug)) ?? connus.find((p) => p.rayons.includes(slug)) ?? []);
+  }, [catalogue]);
+
+  // tout le catalogue en pêle-mêle, remélangé à chaque visite
+  const melange = useMemo(() => {
+    const l = [...produits];
+    for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; }
+    return l;
   }, [catalogue]);
 
   const rayons = useMemo(() => {
@@ -67,7 +81,7 @@ export default function App() {
     if (section === 'info') { const Info = INFOS[arg]; return Info ? <div className="info"><Info language="fr" /></div> : introuvable; }
     if (erreur) return <p className="sec">Le catalogue n'a pas pu être chargé. Rechargez la page.</p>;
     if (!catalogue) return <p className="sec" role="status">Chargement du catalogue…</p>;
-    if (!section) return <Accueil meilleures={meilleures} />;
+    if (!section) return <Accueil meilleures={meilleures} nouveautes={produits.slice(0, 8)} tous={melange} />;
     if (section === 'produit') {
       const p = produits.find((x) => String(x.id) === arg);
       return p ? <Fiche key={p.id} p={p} onAjouter={(x, format) => { setLignes((l) => ajouter(l, x, format)); setPanierOuvert(true); }} /> : introuvable;
@@ -83,9 +97,14 @@ export default function App() {
     return introuvable;
   };
 
-  const nombre = lignes.reduce((n, l) => n + l.q, 0);
-  // le prix vient toujours du catalogue du jour, jamais de ce que le navigateur a gardé
-  const panier = lignes.map((l) => ({ ...l, prix: produits.find((p) => p.id === l.id)?.offres.find((o) => o.format === l.format)?.prix ?? null }));
+  // le prix vient toujours du catalogue du jour ; un produit dépublié ou en rupture sort de la commande
+  const panier = lignes.flatMap((l) => {
+    const p = produits.find((x) => x.id === l.id);
+    if (catalogue && (!p || p.offres.every((o) => !o.stock))) return [];
+    return [{ ...l, prix: p?.offres.find((o) => o.format === l.format)?.prix ?? null }];
+  });
+  const nombre = panier.reduce((n, l) => n + l.q, 0);
+  if (section === 'admin') return <Suspense fallback={<p className="w sec" role="status">Chargement…</p>}><Admin /></Suspense>;
   return (
     <div className="site">
       <Header menu={catalogue?.menu ?? []} route={route} nombre={nombre} ouvert={menuOuvert} setOuvert={setMenuOuvert} onPanier={() => setPanierOuvert(true)} />

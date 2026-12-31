@@ -23,7 +23,7 @@ const UNIVERS = [
   ['Divination', 'Tarot, intuition', '1200x/2f/6a/75/2f6a755c5f92d23d2b6587932fce0e12', 'tarot'],
 ];
 
-export const Accueil: React.FC<{ meilleures: Produit[] }> = ({ meilleures }) => (
+export const Accueil: React.FC<{ meilleures: Produit[]; nouveautes: Produit[]; tous: Produit[] }> = ({ meilleures, nouveautes, tous }) => (
   <>
     <section className="hero">
       <img src="https://images.unsplash.com/photo-1551690935-a9e6f0a7e788?w=1600&q=70" alt="" />
@@ -47,6 +47,11 @@ export const Accueil: React.FC<{ meilleures: Produit[] }> = ({ meilleures }) => 
       <div className="head"><h2>Meilleures ventes</h2><a href="#/top">Tout voir</a></div>
       <div className="grille">{meilleures.map((p) => <Carte key={p.id} p={p} />)}</div>
     </section>
+    <section className="sec">
+      <div className="head"><h2>Nos nouveautés</h2><a href="#/nouveautes">Tout voir</a></div>
+      <div className="grille">{nouveautes.map((p) => <Carte key={p.id} p={p} />)}</div>
+    </section>
+    <Liste titre="Nos produits" produits={tous} />
   </>
 );
 
@@ -82,7 +87,7 @@ export const Fiche: React.FC<{ p: Produit; onAjouter: (p: Produit, format: strin
         <p className="prix">{o.prix !== null && `${fcfa(o.prix)} · `}{o.stock ? 'En stock' : 'Rupture'}</p>
         <div className="actions">
           <button className="btn" disabled={!o.stock} onClick={() => onAjouter(p, o.format)}>Ajouter au panier</button>
-          <a className="btn wa" target="_blank" rel="noopener" href={whatsapp(messageProduit(p, o))}>Commander sur WhatsApp</a>
+          {o.stock && <a className="btn wa" target="_blank" rel="noopener" href={whatsapp(messageProduit(p, o))}>Commander sur WhatsApp</a>}
         </div>
         <p className="note">{RETOURS}</p>
         <dl>
