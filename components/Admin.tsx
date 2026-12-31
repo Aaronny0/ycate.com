@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { agir, fixerPrix, habiller, prixValide, type Action, type Etat } from '../utils/etat';
 import type { Facture } from '../utils/facture';
 import { chercher, type Catalogue, type Rayon } from '../utils/shop';
+import { Autel } from './Autel';
 import { Feuille, Historique, Nouvelle, Recettes } from './Factures';
 
 const appeler = async (corps: object) => {
@@ -53,7 +54,7 @@ export default function Admin() {
   const [version, setVersion] = useState(0);
   const [factures, setFactures] = useState<Facture[]>([]);
   const [signature, setSignature] = useState<string | null>(null);
-  const [onglet, setOnglet] = useState<'produits' | 'nouvelle' | 'factures' | 'recettes'>('produits');
+  const [onglet, setOnglet] = useState<'accueil' | 'produits' | 'nouvelle' | 'factures' | 'recettes'>('accueil');
   const [vue, setVue] = useState<Facture | null>(null);
   const [modifie, setModifie] = useState(false);
   const [message, setMessage] = useState('');
@@ -164,17 +165,30 @@ export default function Admin() {
     } catch (e) { setMessage((e as Error).message); }
   };
   if (vue) return <Feuille f={vue} signature={signature} onRetour={() => setVue(null)} />;
-  const onglets = <>
-    <div className="head"><h1>Administration</h1><a href="#/">Voir la boutique</a></div>
-    <nav className="puces">
-      {([['produits', 'Produits'], ['nouvelle', 'Nouvelle facture'], ['factures', `Factures (${factures.length})`], ['recettes', 'Recettes']] as const).map(([cle, nom]) => (
-        <button key={cle} aria-pressed={onglet === cle} onClick={() => { setOnglet(cle); setMessage(''); }}>{nom}</button>
-      ))}
-    </nav>
-  </>;
+  const aller = (cle: typeof onglet) => { setOnglet(cle); setMessage(''); window.scrollTo(0, 0); };
+  const onglets = (
+    <header className="rail">
+      <a className="logo" href="#/" title="Voir la boutique">YCATE</a>
+      <nav aria-label="Administration">
+        {([['accueil', 'Autel'], ['produits', 'Produits'], ['factures', 'Factures'], ['recettes', 'Recettes']] as const).map(([cle, nom]) => (
+          <button key={cle} aria-current={onglet === cle ? 'page' : undefined} onClick={() => aller(cle)}>{nom}</button>
+        ))}
+      </nav>
+      <button className="plusfacture" aria-label="Nouvelle facture" onClick={() => aller('nouvelle')}>+<span> Facture</span></button>
+    </header>
+  );
+  const caches = new Set([...etat.archives, ...etat.supprimes]);
+  const visibles = habiller(catalogue.produits, etat).filter((p) => !caches.has(p.id));
+  const voirProduits = (f: string) => { setArchive(false); setTexte(''); setRayon(''); setFiltre(f); aller('produits'); };
   if (onglet !== 'produits') return (
     <main className="w admin">
       {onglets}
+      {onglet === 'accueil' && <Autel factures={factures} publies={visibles.length} onFacture={() => aller('nouvelle')} onVoir={setVue} taches={[
+        { nombre: factures.filter((f) => !f.paye && !f.annulee).length, texte: 'facture(s) à encaisser', aller: () => aller('factures') },
+        { nombre: visibles.filter((p) => p.offres.some((o) => o.prix === null)).length, texte: 'produits sans prix', aller: () => voirProduits('prix') },
+        { nombre: visibles.filter((p) => p.offres.every((o) => !o.stock)).length, texte: 'produits en rupture', aller: () => voirProduits('rupture') },
+        { nombre: signature ? 0 : 1, texte: 'signature de la gérante à ajouter', aller: () => aller('factures') },
+      ]} />}
       {onglet === 'nouvelle' && <Nouvelle produits={habiller(catalogue.produits, etat).filter((p) => !etat.supprimes.includes(p.id))} envoyer={envoyer} onCreee={(f) => { maj(f); setOnglet('factures'); setVue(f); }} />}
       {onglet === 'factures' && <>
         <details className="nouveau">

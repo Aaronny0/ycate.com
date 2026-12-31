@@ -86,3 +86,21 @@ dialog.panier{margin:0 0 0 auto;height:100%;max-height:100%;width:min(400px,100%
 .facture{position:relative;outline:1px solid #a9822a;outline-offset:-12px;border:2px solid #a9822a}
 .facture .coin{position:absolute;width:12px;height:12px;background:#a9822a;transform:rotate(45deg)}
 .facture .coin:nth-of-type(1){left:-6px;top:-6px}.facture .coin:nth-of-type(2){right:-6px;top:-6px}.facture .coin:nth-of-type(3){left:-6px;bottom:-6px}.facture .coin:nth-of-type(4){right:-6px;bottom:-6px}
+/* tableau de bord : rail, autel, constellation */
+.admin{max-width:960px}
+.rail{position:sticky;top:0;z-index:40;display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 -16px 16px;padding:8px 16px;background:var(--blanc);border-bottom:1px solid var(--trait)}
+.rail .logo{margin-right:auto;min-height:44px;display:flex;align-items:center;font-size:22px}.rail nav{display:flex;gap:2px}
+.rail nav button{min-height:44px;padding:0 12px;font-weight:600;color:var(--doux);border-bottom:3px solid transparent}.rail nav button[aria-current]{color:var(--vert);border-color:var(--or)}
+.plusfacture{min-height:44px;min-width:44px;padding:0 14px;border-radius:22px;background:var(--vert);color:var(--blanc);font-weight:700}
+@media(max-width:639px){.rail nav{order:1;width:100%;justify-content:space-between}.rail nav button{padding:0 6px}}
+.autel{display:flex;justify-content:space-between;align-items:center;gap:16px;background:#14291f;color:#f3ead3;border-radius:200px 200px 16px 16px/70px 70px 16px 16px;padding:44px clamp(18px,5vw,48px) 28px;border-bottom:4px solid var(--or)}
+.autel .quand{text-transform:capitalize;color:#e8c876}.autel .encaisse{font:700 clamp(30px,8vw,56px)/1.1 Fraunces,serif;margin-block:4px}
+.autel button{margin-top:16px;min-height:44px;padding:0 20px;border-radius:22px;background:#e8c876;color:#14291f;font-weight:700}
+.autel figure{flex:none;width:clamp(96px,26vw,170px);text-align:center}.autel figcaption{font:600 14px Fraunces,serif;margin-top:6px}.autel figcaption small{display:block;font:13px 'Source Sans 3',sans-serif;color:#cfc3a3}
+.orbite{fill:none;stroke:#b08a2e;stroke-width:.8;stroke-dasharray:1 5}.ombre{fill:#2b4236}.clair{fill:#f3ead3}
+.ciel{margin-top:24px}.ciel .head b{color:var(--vert);font:700 18px Fraunces,serif;white-space:nowrap}.ciel svg{width:100%;height:auto;display:block}.ciel p{color:var(--doux)}
+.horizon{stroke:var(--trait)}.fil{fill:none;stroke:var(--or);stroke-width:1;opacity:.55}.etoile{fill:var(--vert)}.poussiere{fill:var(--or)}.bornes{display:flex;justify-content:space-between;font-size:13px;color:var(--doux)}.entier{white-space:nowrap}
+@media(prefers-reduced-motion:no-preference){.etoile{animation:lever .5s ease-out both}@keyframes lever{from{opacity:0}}}
+.deuxcol{display:grid;gap:24px;margin-top:24px}@media(min-width:720px){.deuxcol{grid-template-columns:1fr 1fr}}
+.tache{width:100%;display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 2px;text-align:left;border-bottom:1px solid var(--trait)}.tache b{font:700 24px Fraunces,serif;color:var(--vert);min-width:56px}.tache span{flex:1;min-width:0}.tache small{display:block;color:var(--doux)}.tache i{font-style:normal;color:var(--or);font-weight:700;white-space:nowrap}
+.actionsadmin{z-index:45}

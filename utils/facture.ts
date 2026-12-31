@@ -25,6 +25,16 @@ export const numero = (f: { annee: number; seq: number }) => `${f.annee}-${Strin
 // le Bénin est à UTC+1 toute l'année
 export const jourBenin = (d: string | Date) => new Date(new Date(d).getTime() + 3_600_000).toISOString().slice(0, 10);
 
+/** Recettes de chacun des n derniers jours, du plus ancien à aujourd'hui. */
+export const parJour = (factures: Facture[], n: number, maintenant = new Date()) => {
+  const sommes = new Map<string, number>();
+  factures.filter((f) => f.paye && !f.annulee).forEach((f) => sommes.set(jourBenin(f.creee), (sommes.get(jourBenin(f.creee)) ?? 0) + f.total));
+  return Array.from({ length: n }, (_, i) => {
+    const jour = jourBenin(new Date(maintenant.getTime() - (n - 1 - i) * 86_400_000));
+    return { jour, total: sommes.get(jour) ?? 0 };
+  });
+};
+
 /** Recettes = factures payées et non annulées. */
 export const recettes = (factures: Facture[], maintenant = new Date()) => {
   const jour = jourBenin(maintenant);

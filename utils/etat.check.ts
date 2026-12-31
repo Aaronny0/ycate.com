@@ -2,7 +2,8 @@
 import assert from 'node:assert/strict';
 import { createServer } from 'vite';
 import { agir, fixerPrix, lireEtat, publies, vide } from './etat.ts';
-import { jourBenin, lireSaisie, numero, recettes, totalFacture, type Facture } from './facture.ts';
+import { jourBenin, lireSaisie, numero, parJour, recettes, totalFacture, type Facture } from './facture.ts';
+import { lune } from './lune.ts';
 import type { Produit } from './shop.ts';
 
 const p = (id: number): Produit => ({ id, ref: '', nom: '', photo: '', description: '', rayon: '', rayons: [], offres: [{ format: '', prix: null, stock: true }] });
@@ -33,6 +34,11 @@ const r = recettes([fa(1, {}), fa(2, { paye: false }), fa(3, { annulee: true }),
 assert.deepEqual([r.jour, r.mois, r.annee, r.total, r.impaye], [3500, 3500, 7000, 7000, 3500]);
 assert.equal(numero({ annee: 2026, seq: 7 }), '2026-0007');
 assert.equal(jourBenin('2025-12-31T23:30:00Z'), '2026-01-01');
+
+const j = parJour([fa(1, {}), fa(2, { paye: false })], 3, new Date('2026-03-11T12:00:00Z'));
+assert.deepEqual(j.map((x) => [x.jour, x.total]), [['2026-03-09', 0], ['2026-03-10', 3500], ['2026-03-11', 0]]);
+assert.equal(lune(new Date('2026-01-03T10:03:00Z')).nom, 'Pleine lune');
+assert.equal(lune(new Date('2026-01-18T19:52:00Z')).nom, 'Nouvelle lune');
 
 // les fonctions serveur, avec une fausse base
 const vite = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'error' });
