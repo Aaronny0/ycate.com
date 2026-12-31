@@ -35,7 +35,7 @@ export default function App() {
   useEffect(() => {
     const change = () => { setRoute(lireRoute()); setPanierOuvert(false); window.scrollTo(0, 0); };
     window.addEventListener('hashchange', change);
-    const etat = fetch('/etat.json').then((r) => r.json()).then(lireEtat).catch(() => null);
+    const etat = fetch('/api/boutique').then((r) => r.json()).then(lireEtat).catch(() => null);
     fetch('/catalogue.json').then((r) => { if (!r.ok) throw new Error(); return r.json(); })
       .then(async (c: Catalogue) => setCatalogue({ ...c, produits: publies(c.produits, (await etat) ?? vide()) }))
       .catch(() => setErreur(true));
@@ -54,7 +54,8 @@ export default function App() {
   const produits = catalogue?.produits ?? [];
   const meilleures = useMemo(() => {
     // un produit par catégorie, pour que la sélection soit variée
-    const connus = produits.filter((p) => p.photo && !p.photo.startsWith('/images/'));
+    // les identifiants des nouveautés ajoutées à la main sont des horodatages
+    const connus = produits.filter((p) => p.photo && p.id < 1e12);
     return TOP_RAYONS.flatMap((slug) => connus.find((p) => p.ref === TOP_REF && p.rayons.includes(slug)) ?? connus.find((p) => p.rayons.includes(slug)) ?? []);
   }, [catalogue]);
 

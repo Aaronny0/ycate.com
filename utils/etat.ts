@@ -11,7 +11,7 @@ export const prixValide = (n: unknown): n is number => Number.isInteger(n) && (n
 const texte = (v: unknown, max: number): v is string => typeof v === 'string' && v.length <= max;
 const produit = (p: unknown) => objet(p) && Number.isInteger(p.id) && (p.id as number) > 0
   && texte(p.nom, 200) && !!p.nom && texte(p.ref, 60) && texte(p.description, 3000) && texte(p.rayon, 100)
-  && texte(p.photo, 200) && /^\/images\/\d+\.jpg$/.test(p.photo)
+  && texte(p.photo, 200) && /^\/api\/image\?id=\d+$/.test(p.photo)
   && Array.isArray(p.rayons) && p.rayons.every((r) => texte(r, 100))
   && Array.isArray(p.offres) && p.offres.length > 0 && p.offres.every((o) => objet(o) && texte(o.format, 40) && (o.prix === null || prixValide(o.prix)) && typeof o.stock === 'boolean');
 

@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { agir, fixerPrix, habiller, prixValide, type Action, type Etat } from '../utils/etat';
+import type { Facture } from '../utils/facture';
 import { chercher, type Catalogue, type Rayon } from '../utils/shop';
+import { Feuille, Historique, Nouvelle, Recettes } from './Factures';
 
 const appeler = async (corps: object) => {
   const r = await fetch('/api/admin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corps) });
@@ -29,6 +31,18 @@ const chemin = (rayons: Rayon[], slug: string): Rayon[] | null => {
   return null;
 };
 
+// la signature est réduite avant d'être gardée dans la base (privée)
+const reduireSignature = async (fichier: File) => {
+  const image = await createImageBitmap(fichier);
+  const toile = document.createElement('canvas');
+  toile.width = Math.min(500, image.width); toile.height = Math.round(image.height * toile.width / image.width);
+  const x = toile.getContext('2d')!;
+  x.fillStyle = '#fff'; x.fillRect(0, 0, toile.width, toile.height);
+  x.filter = 'grayscale(1) contrast(1.6) brightness(1.1)';
+  x.drawImage(image, 0, 0, toile.width, toile.height);
+  return toile.toDataURL('image/jpeg', 0.85);
+};
+
 const options = (rayons: Rayon[], niveau = 0): React.ReactNode[] =>
   rayons.flatMap((r) => [<option key={r.slug} value={r.slug}>{'— '.repeat(niveau) + r.nom}</option>, ...options(r.sous, niveau + 1)]);
 
@@ -36,7 +50,11 @@ export default function Admin() {
   const [motdepasse, setMotdepasse] = useState('');
   const [catalogue, setCatalogue] = useState<Catalogue | null>(null);
   const [etat, setEtat] = useState<Etat | null>(null);
-  const [sha, setSha] = useState<string | null>(null);
+  const [version, setVersion] = useState(0);
+  const [factures, setFactures] = useState<Facture[]>([]);
+  const [signature, setSignature] = useState<string | null>(null);
+  const [onglet, setOnglet] = useState<'produits' | 'nouvelle' | 'factures' | 'recettes'>('produits');
+  const [vue, setVue] = useState<Facture | null>(null);
   const [modifie, setModifie] = useState(false);
   const [message, setMessage] = useState('');
   const [occupe, setOccupe] = useState(false);
@@ -73,9 +91,9 @@ export default function Admin() {
     ev.preventDefault();
     setOccupe(true); setMessage('');
     try {
-      const r = await appeler({ motdepasse });
+      const r = await appeler({ motdepasse, action: 'lire' });
       const c = await fetch('/catalogue.json').then((x) => { if (!x.ok) throw new Error('Catalogue illisible.'); return x.json(); });
-      setCatalogue(c); setEtat(r.etat); setSha(r.sha);
+      setCatalogue(c); setEtat(r.etat); setVersion(r.version); setFactures(r.factures); setSignature(r.signature);
     } catch (e) { setMessage((e as Error).message); }
     setOccupe(false);
   };
@@ -101,7 +119,7 @@ export default function Admin() {
     const rayons = chemin(catalogue.menu.flatMap((g) => g.rayons), lu('rayon')) ?? [{ nom: 'Bien être', slug: 'bien-etre-spiritualite', sous: [] }];
     setOccupe(true); setMessage('');
     try {
-      const { photo } = await appeler({ motdepasse, image: await reduire(f.get('photo') as File) });
+      const { photo } = await appeler({ motdepasse, action: 'image', image: await reduire(f.get('photo') as File) });
       changer({ ...etat, ajouts: [{ id: Date.now(), nom: lu('nom'), ref: lu('ref'), description: lu('description'), photo, rayon: rayons.at(-1)!.nom, rayons: rayons.map((r) => r.slug), offres: [{ format: lu('format'), prix, stock: true }] }, ...etat.ajouts] });
       formulaire.reset();
       setMessage('Produit ajouté. Touchez « Enregistrer en ligne » pour le publier.');
@@ -125,8 +143,8 @@ export default function Admin() {
   const enregistrer = async () => {
     setOccupe(true); setMessage('');
     try {
-      const r = await appeler({ motdepasse, etat, sha });
-      setSha(r.sha); setModifie(false); setMessage('Enregistré. Visible sur la boutique dans 1 à 2 minutes.');
+      const r = await appeler({ motdepasse, action: 'etat', etat, version });
+      setVersion(r.version); setModifie(false); setMessage('Enregistré. Visible sur la boutique en quelques secondes.');
     } catch (e) { setMessage((e as Error).message); }
     setOccupe(false);
   };
@@ -135,9 +153,46 @@ export default function Admin() {
   liste.slice(0, limite).forEach((p) => groupes.set(p.rayon, [...(groupes.get(p.rayon) ?? []), p]));
   const ruptures = new Set(etat.ruptures);
 
+  const envoyer = (corps: object) => appeler({ motdepasse, ...corps });
+  const maj = (f: Facture) => setFactures((l) => (l.some((x) => x.id === f.id) ? l.map((x) => (x.id === f.id ? f : x)) : [f, ...l]));
+  const signer = async (fichier: File | undefined) => {
+    setMessage('');
+    try {
+      const s = fichier ? await reduireSignature(fichier) : null;
+      await envoyer({ action: 'signature', signature: s });
+      setSignature(s);
+    } catch (e) { setMessage((e as Error).message); }
+  };
+  if (vue) return <Feuille f={vue} signature={signature} onRetour={() => setVue(null)} />;
+  const onglets = <>
+    <div className="head"><h1>Administration</h1><a href="#/">Voir la boutique</a></div>
+    <nav className="puces">
+      {([['produits', 'Produits'], ['nouvelle', 'Nouvelle facture'], ['factures', `Factures (${factures.length})`], ['recettes', 'Recettes']] as const).map(([cle, nom]) => (
+        <button key={cle} aria-pressed={onglet === cle} onClick={() => { setOnglet(cle); setMessage(''); }}>{nom}</button>
+      ))}
+    </nav>
+  </>;
+  if (onglet !== 'produits') return (
+    <main className="w admin">
+      {onglets}
+      {onglet === 'nouvelle' && <Nouvelle produits={habiller(catalogue.produits, etat).filter((p) => !etat.supprimes.includes(p.id))} envoyer={envoyer} onCreee={(f) => { maj(f); setOnglet('factures'); setVue(f); }} />}
+      {onglet === 'factures' && <>
+        <details className="nouveau">
+          <summary>Signature de la gérante {signature ? '(enregistrée)' : '(aucune)'}</summary>
+          <label>Photo de la signature<input type="file" accept="image/*" onChange={(e) => signer(e.target.files?.[0])} /></label>
+          <p className="note">Encre foncée sur papier blanc, photo de face et cadrée au plus près.</p>
+          {signature && <><img className="apercusign" src={signature} alt="Signature enregistrée" /><button onClick={() => signer(undefined)}>Retirer la signature</button></>}
+          <p role="alert">{message}</p>
+        </details>
+        <Historique factures={factures} envoyer={envoyer} onMaj={maj} onVoir={setVue} />
+      </>}
+      {onglet === 'recettes' && <Recettes factures={factures} />}
+    </main>
+  );
+
   return (
     <main className="w admin">
-      <div className="head"><h1>Produits</h1><a href="#/">Voir la boutique</a></div>
+      {onglets}
       <div className="puces">
         <button aria-pressed={!archive} onClick={() => setArchive(false)}>Publiés</button>
         <button aria-pressed={archive} onClick={() => setArchive(true)}>Archive ({etat.archives.length})</button>
